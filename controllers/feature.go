@@ -4,6 +4,7 @@ import (
 	"sort"
 	"strconv"
 
+	"go_binance_futures/feature"
 	"go_binance_futures/feature/api/binance"
 	"go_binance_futures/models"
 	"go_binance_futures/utils"
@@ -59,6 +60,10 @@ func (ctrl *FeatureController) Edit() {
 	binance.SetLeverage(symbols.Symbol, int(symbols.Leverage))  // 修改合约倍数
 	binance.SetMarginType(symbols.Symbol, marginType) // 修改仓位模式
 	
+	go func() {
+		feature.UpdateSymbolsTradePrecision() // 更新合约交易精度
+	}()
+	
 	o := orm.NewOrm()
 	_, err := o.Update(symbols) // _ 是受影响的条数
     if err != nil {
@@ -108,6 +113,11 @@ func (ctrl *FeatureController) Post() {
 	
 	o := orm.NewOrm()
 	id, err := o.Insert(symbols)
+	
+	go func() {
+		feature.UpdateSymbolsTradePrecision() // 更新合约交易精度
+	}()
+	
     if err != nil {
         // 处理错误
 		ctrl.Ctx.Resp(utils.ResJson(400, nil, "新增失败"))
