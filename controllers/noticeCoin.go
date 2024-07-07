@@ -132,7 +132,7 @@ func (ctrl *NoticeCoinController) UpdateEnable() {
 	flag := ctrl.Ctx.Input.Param(":flag")
 	
 	o := orm.NewOrm()
-	_, err := o.Raw("UPDATE newSymbols SET enable = ?", flag).Exec()
+	_, err := o.Raw("UPDATE notice_symbols SET enable = ?", flag).Exec()
 	if err != nil {
 		// 处理错误
 		ctrl.Ctx.Resp(utils.ResJson(400, nil, "更新错误"))
